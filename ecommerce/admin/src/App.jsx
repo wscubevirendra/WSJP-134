@@ -10,14 +10,18 @@ import { Toaster } from 'sonner'
 import ProductForm from './pages/ProductForm'
 import ImageUpload from './pages/ImageUpload'
 import ProductDetails from './pages/ViewProduct'
+import ProtectRoute from './components/ProtectRoute'
+import Login from './pages/Login'
 
 
 export default function App() {
   const routers = createBrowserRouter([
     {
+      element: <ProtectRoute />,
       path: "/admin",
       element: <Layout />,
       children: [
+
         {
           path: "/admin",
           element: <DashBoard />
@@ -53,13 +57,17 @@ export default function App() {
         {
           path: "/admin/product/upload-images/:id",
           element: <ImageUpload />
-        },{
-          path:"/admin/product/view/:id",
-          element:<ProductDetails/>
+        }, {
+          path: "/admin/product/view/:id",
+          element: <ProductDetails />
         }
 
 
       ]
+    },
+    {
+      path: "/login",
+      element: <Login />
     }
   ])
   return (

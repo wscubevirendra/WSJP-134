@@ -2,6 +2,7 @@ import UserModel from "../models/user.model.js";
 import Cryptr from "cryptr"
 const cryptr = new Cryptr(process.env.SECRET_KEY);
 import { sendEmail } from "../utils/email.service.js";
+import jwt from "jsonwebtoken";
 
 export const register = async (req, res) => {
     try {
@@ -48,6 +49,40 @@ export const register = async (req, res) => {
     }
 }
 
+export const authMe = async (req, res) => {
+    try {
+        const user = req.user; // Assuming the protect middleware sets req.user
+        res.status(200).json({
+            success: true,
+            message: "User authenticated successfully",
+            user
+        });
+    } catch (error) {
+        console.log(error)
+        res.status(500).json({
+            message: error.message || "Internal Server Error",
+            success: false
+        })
+    }
+}
+
+export const logout = async (req, res) => {
+    try {
+        console.log("Logging out user:", req.user);
+        res.clearCookie('token', {
+            httpOnly: true,
+            secure: true,
+            sameSite: 'strict'
+        });
+    } catch (error) {
+        console.log(error)
+
+        res.status(500).json({
+            message: error.message || "Internal Server Error",
+            success: false
+        })
+    }
+}
 
 export const login = async (req, res) => {
     try {
@@ -76,9 +111,11 @@ export const login = async (req, res) => {
                 success: false
             })
         }
+        //create JWT token
+        const token = jwt.sign({ _id: user._id, role: user.role, email: user.email }, process.env.JWT_SECRET, { expiresIn: '24d' });
 
         // Set a cookie with security and expiration options
-        res.cookie('token', 'yoyohoneysingh', {
+        res.cookie('token', token, {
             maxAge: 24 * 60 * 60 * 1000, // 1 day in milliseconds
             httpOnly: true,              // Prevents client-side JS access (mitigates XSS)
             secure: true,                // Sends cookie only over HTTPS

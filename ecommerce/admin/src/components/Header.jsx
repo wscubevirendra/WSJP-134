@@ -11,9 +11,11 @@ import {
   FiSettings,
   FiLogOut,
 } from "react-icons/fi";
+import useAuth from "../hooks/useAuth";
 
 const Header = ({ setIsCollapsed }) => {
   const [showProfile, setShowProfile] = useState(false);
+  const { user, logout } = useAuth();
 
   return (
     <header className="w-full bg-white border-b border-gray-200 px-6 py-4">
@@ -23,7 +25,7 @@ const Header = ({ setIsCollapsed }) => {
         {/* Left Section */}
         <div className="flex items-center gap-5">
 
-          
+
 
           {/* Search Bar */}
           <div className="relative w-80">
@@ -78,11 +80,11 @@ const Header = ({ setIsCollapsed }) => {
 
               <div className="text-left hidden sm:block">
                 <h3 className="text-sm font-semibold text-gray-800">
-                  Kartik
+                  {user?.name || "Admin"}
                 </h3>
 
                 <p className="text-xs text-gray-500">
-                  Administrator
+                  {user?.email || "admin@example.com"}
                 </p>
               </div>
 
@@ -96,10 +98,10 @@ const Header = ({ setIsCollapsed }) => {
 
                 <div className="px-4 py-3 border-b border-gray-100">
                   <h3 className="text-sm font-semibold text-gray-800">
-                    Virendra
+                    {user?.name || "Admin"}
                   </h3>
                   <p className="text-xs text-gray-500">
-                    admin@example.com
+                    {user?.email || "admin@example.com"}
                   </p>
                 </div>
 
@@ -114,7 +116,7 @@ const Header = ({ setIsCollapsed }) => {
                 </button>
 
                 <div className="border-t border-gray-100 mt-1 pt-1">
-                  <button className="flex items-center gap-3 w-full px-4 py-3 text-sm text-red-500 hover:bg-red-50">
+                  <button onClick={logout} className="flex items-center gap-3 w-full px-4 py-3 text-sm text-red-500 hover:bg-red-50">
                     <FiLogOut size={18} />
                     Logout
                   </button>

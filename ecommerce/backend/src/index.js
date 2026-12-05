@@ -1,6 +1,5 @@
 import dotenv from "dotenv";
 dotenv.config();
-import mongoose from "mongoose"
 import express from "express"
 import cors from "cors"
 import cookieParser from "cookie-parser";
@@ -18,7 +17,7 @@ const PORT = process.env.PORT;
 // Middleware
 app.use(express.json());
 app.use(cookieParser());
-app.use(cors({ origin: ["http://localhost:5173", "http://localhost:3000"] }));
+app.use(cors({ origin: ["http://localhost:5173", "http://localhost:3000"], credentials: true }));
 
 // Default route
 app.get("/", (req, res) => {
