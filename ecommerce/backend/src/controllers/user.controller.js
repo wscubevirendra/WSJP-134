@@ -66,23 +66,83 @@ export const authMe = async (req, res) => {
     }
 }
 
+
+export const changeUserRole = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { role } = req.body;
+
+        // Allowed roles
+        const allowedRoles = ["user", "admin", "superadmin"];
+
+        // Validate role
+        if (!allowedRoles.includes(role)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid role"
+            });
+        }
+
+        // Find user
+        const user = await UserModel.findById(id);
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found"
+            });
+        }
+
+        // Prevent changing own role
+        if (req.user._id.toString() === id) {
+            return res.status(403).json({
+                success: false,
+                message: "You cannot change your own role"
+            });
+        }
+
+        // Update role
+        user.role = role;
+        await user.save();
+
+        return res.status(200).json({
+            success: true,
+            message: "User role updated successfully",
+        });
+
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: error.message
+        });
+    }
+};
+
+
 export const logout = async (req, res) => {
     try {
-        console.log("Logging out user:", req.user);
-        res.clearCookie('token', {
+        res.clearCookie("token", {
             httpOnly: true,
-            secure: true,
-            sameSite: 'strict'
+            secure: false,
+            sameSite: "strict",
+            path: "/"
         });
-    } catch (error) {
-        console.log(error)
 
-        res.status(500).json({
-            message: error.message || "Internal Server Error",
-            success: false
-        })
+        return res.status(200).json({
+            success: true,
+            message: "Logout successfully"
+        });
+
+    } catch (error) {
+        console.error("Logout Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: error.message || "Internal Server Error"
+        });
     }
-}
+};
+
 
 export const login = async (req, res) => {
     try {
@@ -93,7 +153,6 @@ export const login = async (req, res) => {
                 success: false
             })
         }
-
         const user = await UserModel.findOne({ email });
         if (!user) {
             return res.status(409).json({

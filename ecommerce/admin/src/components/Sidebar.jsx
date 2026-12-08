@@ -43,14 +43,9 @@ const appItems = [
     path: "/admin/products",
   },
   {
-    name: "Email",
-    icon: FiMail,
-    path: "/admin/email",
-  },
-  {
-    name: "Kanban",
+    name: "Users",
     icon: FiTrello,
-    path: "/admin/kanban",
+    path: "/admin/users",
   },
   {
     name: "User Profile",

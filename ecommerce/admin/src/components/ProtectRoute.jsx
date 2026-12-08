@@ -9,7 +9,7 @@ export default function ProtectRoute() {
     if (loading) {
         return <AuthLoading />;
     }
-    if (!isAuthenticated) {
+    if (!isAuthenticated ) {
         return <Navigate to="/login" replace />;
     }
 

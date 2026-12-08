@@ -16,7 +16,7 @@ async function protect(req, res, next) {
         return res.status(401).json({ success: false, message: "Invalid token" })
     }
 
-    const user = await UserModel.findById(decoded._id).select("-password,-otp,-otp_expiry");
+    const user = await UserModel.findById(decoded._id).select("-password -otp -otp_expiry");
 
     if (!user) {
         return res.status(401).json({ success: false, message: "User not found" })
@@ -27,9 +27,11 @@ async function protect(req, res, next) {
 }
 
 const authorize = (...roles) => {
+    //["admin","superadmin"]
     return (req, res, next) => {
         console.log(roles, "user role in authorize middleware");
         if (!roles.includes(req.user.role)) {
+            //role---user
             return res.status(403).json({ success: false, message: "Forbidden" });
         }
         next();

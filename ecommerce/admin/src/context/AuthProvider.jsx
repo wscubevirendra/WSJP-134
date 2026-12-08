@@ -8,8 +8,7 @@ export default function AuthProvider({ children }) {
     async function fetchUser() {
         try {
             const response = await api.get("user/auth/me");
-            console.log("User data fetched:", response.data.user);
-            setUser(response.data.user || null);
+            setUser(response.data.user);
         } catch (error) {
             setUser(null);
             console.error("Error fetching user:", error);
@@ -36,8 +35,8 @@ export default function AuthProvider({ children }) {
     async function logout() {
         try {
             const response = await api.get("user/logout");
-            console.log("Logout response:", response.data);
             setUser(null);
+            return response.data.success
         } catch (error) {
             console.error("Error during logout:", error.response);
             console.error(error)

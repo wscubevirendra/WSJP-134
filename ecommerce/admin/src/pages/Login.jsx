@@ -40,6 +40,7 @@ export default function Login() {
         if(response.success){
             navigate("/admin");
             toast.success("Login successful! Redirecting to dashboard...");
+            
         }
 
     }

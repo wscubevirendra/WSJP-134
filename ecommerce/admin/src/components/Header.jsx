@@ -12,10 +12,20 @@ import {
   FiLogOut,
 } from "react-icons/fi";
 import useAuth from "../hooks/useAuth";
+import { useNavigate } from "react-router-dom";
 
 const Header = ({ setIsCollapsed }) => {
+  const navigate = useNavigate()
   const [showProfile, setShowProfile] = useState(false);
   const { user, logout } = useAuth();
+
+  async function logoutHandler() {
+    const success = await logout();
+    if (success) {
+      navigate("/login")
+    }
+
+  }
 
   return (
     <header className="w-full bg-white border-b border-gray-200 px-6 py-4">
@@ -116,7 +126,7 @@ const Header = ({ setIsCollapsed }) => {
                 </button>
 
                 <div className="border-t border-gray-100 mt-1 pt-1">
-                  <button onClick={logout} className="flex items-center gap-3 w-full px-4 py-3 text-sm text-red-500 hover:bg-red-50">
+                  <button onClick={logoutHandler} className="flex items-center gap-3 w-full px-4 py-3 text-sm text-red-500 hover:bg-red-50">
                     <FiLogOut size={18} />
                     Logout
                   </button>
