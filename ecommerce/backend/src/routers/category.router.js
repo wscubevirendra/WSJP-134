@@ -10,6 +10,4 @@ router.get("/:id", protect, authorize("admin", "superadmin"), readById);
 router.delete("/delete/:id", protect, authorize("admin", "superadmin"), deleteById);
 router.patch("/status-update/:id", protect, authorize("admin"), statusUpdate);
 router.put("/update/:id", protect, authorize("admin", "superadmin"), updateById);
-
-
 export default router

@@ -92,6 +92,12 @@ export const create = async (req, res) => {
 // READ ALL PRODUCTS
 export const read = async (req, res) => {
     try {
+        const query = req.query;
+        const filter = {};
+        if (query.category) filter.category = query.category;
+    
+
+
         const products = await ProductModel.find().populate("category", "name slug");
         return res.status(200).json({
             message: "Product data fetched successfully",
