@@ -1,4 +1,4 @@
-
+import CategoryModel from "../models/category.model.js";
 import ProductModel from "../models/product.model.js";
 import uploadImage from "../utils/uploadImage.js";
 
@@ -88,17 +88,88 @@ export const create = async (req, res) => {
     }
 };
 
-
 // READ ALL PRODUCTS
+
 export const read = async (req, res) => {
     try {
-        const query = req.query;
+        const {
+            category,
+            isBestSeller,
+            isNewArrival,
+            onSale,
+            maxPrice,
+            minPrice,
+            sort
+        } = req.query;
+        console.log(sort)
         const filter = {};
-        if (query.category) filter.category = query.category;
-    
 
+        // Category Filter
+        if (category) {
+            const category_data = await CategoryModel.findOne({ slug: category });
 
-        const products = await ProductModel.find().populate("category", "name slug");
+            if (!category_data) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Category not found"
+                });
+            }
+
+            filter.category = category_data._id;
+        }
+
+        // Best Seller Filter
+        if (isBestSeller !== undefined) {
+            filter.isBestSeller = isBestSeller === "true";
+        }
+
+        // Sale Filter
+        if (onSale !== undefined) {
+            filter.isSale = onSale === "true";
+        }
+
+        // New Arrival Filter
+        if (isNewArrival !== undefined) {
+            filter.isNewArrival = isNewArrival === "true";
+        }
+
+        // Price Filter
+        if (minPrice || maxPrice) {
+            filter.price = {};
+
+            if (minPrice) {
+                filter.price.$gte = Number(minPrice);
+            }
+
+            if (maxPrice) {
+                filter.price.$lte = Number(maxPrice);
+            }
+        }
+
+        // Sorting
+        let sortOption = { createdAt: -1 };
+
+        if (sort === "price-asc") {
+            sortOption = { price: 1 };
+        }
+
+        if (sort === "price-desc") {
+            sortOption = { price: -1 };
+        }
+
+        if (sort === "newest") {
+            sortOption = { createdAt: -1 };
+        }
+
+        if (sort === "oldest") {
+            sortOption = { createdAt: 1 };
+        }
+
+        const products = await ProductModel
+            .find(filter)
+            .populate("category", "name slug")
+            .sort(sortOption);
+
         return res.status(200).json({
             message: "Product data fetched successfully",
             success: true,
@@ -107,13 +178,14 @@ export const read = async (req, res) => {
         });
 
     } catch (error) {
+        console.log(error);
+
         return res.status(500).json({
             message: error.message || "Internal Server Error",
             success: false
         });
     }
 };
-
 
 // READ PRODUCT BY ID
 export const readById = async (req, res) => {
@@ -143,7 +215,6 @@ export const readById = async (req, res) => {
         });
     }
 };
-
 
 // UPDATE PRODUCT STATUS
 export const statusUpdate = async (req, res) => {
@@ -208,6 +279,7 @@ export const fieldUpdate = async (req, res) => {
         });
     }
 };
+
 
 // DELETE PRODUCT
 export const deleteById = async (req, res) => {

@@ -11,7 +11,7 @@ function formatProduct(p) {
     slug: p.slug,
     name: p.name,
     price: p.price,
-    mrp: p.mrp || p.price,
+    discountPrice: p.discountPrice,
     rating: p.rating || 0,
     thumbnail: p.thumbnail,
     description: p.description || "",
