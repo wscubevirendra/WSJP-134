@@ -4,9 +4,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { logo, navLinks } from "@/data/site";
 import useCart from "@/hooks/useCart";
+import useAuth from "@/hooks/useAuth";
 
 export default function Navbar() {
-  const { items } = useCart()
+  const { user, loading } = useAuth();
+  const { items } = useCart();
+  console.log(user)
   return (
     <header className="sticky top-0 z-40 border-b border-brand/10 bg-cream/95 backdrop-blur">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
